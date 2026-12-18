@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://yygarchive.org https://archive.org https://*.archive.org; frame-src blob:; worker-src 'self' blob:; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; media-src blob: data:">
+<title>Pocket Replay</title>
+<link rel="icon" href="data:,">
+<style>@@CSS@@</style>
+</head>
+<body>
+<svg id="symbols" xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4q0-2 2-1l14 8q2 1 0 2L7 21q-2 1-2-1Z"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3 12C-2 5 7-1 12 6 17-1 26 5 21 12Z"/></symbol>
+<symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10.4" cy="10.4" r="7.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v6h16v-6"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7v.5"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 17v4h18v-4"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="m12 1 3 7 8 .8-5.9 5.4L19 22l-7-4-7 4 2-7.8-6-5.4L9 8Z"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+</svg>
+
+<header><div class="wrap top">
+<button class="brand" id="home" aria-label="Pocket Replay home"><i></i><span>POCKET <b>REPLAY</b></span></button>
+<label class="search"><svg><use href="#searchIcon"/></svg><input id="search" type="search" placeholder="Search games, creators or archive links" aria-label="Search games, creators, tags, ID or link"><kbd>/</kbd></label>
+<button id="import" aria-label="Open file"><svg><use href="#upload"/></svg><span>Open file</span></button>
+<input type="file" id="pick" hidden accept=".exe,.gmk,.gm81,.zip,.gb1,.g80,.g70">
+<button id="feed"><svg viewBox="0 0 24 24"><path d="M3 6h2q3 0 5 4m4 5q2 3 4 3h3m-3-3 3 3-3 3M3 18h2c5 0 8-12 13-12h3m-3-3 3 3-3 3"/></svg>Play feed</button>
+<button id="help" title="About &amp; controls" aria-label="About and controls"><svg><use href="#info"/></svg></button>
+</div></header>
+<nav class="wrap">
+<button data-tab="Explore" class="current"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Explore</button>
+<button data-tab="Favourites"><svg><use href="#heart"/></svg>Favourites</button>
+<button data-tab="Downloaded"><svg><use href="#down"/></svg>Downloaded</button>
+<button data-tab="Recent"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>Recent</button>
+<span class="grille" aria-hidden="true"></span>
+</nav>
+<main class="wrap">
+<div id="shortcuts"></div>
+<div id="notice" role="status">Loading the YoYo Games Archive…</div>
+<section id="shelves"></section>
+<section id="library" hidden>
+<div class="heading"><h2 id="sectionTitle">All games</h2><span id="total"></span>
+<div class="filters"><select id="genre" aria-label="Category"><option value="">All categories</option></select>
+<select id="year" aria-label="Release year"><option value="">All years</option></select>
+<select id="type" aria-label="File type"><option value="">All files</option><option>EXE</option><option>GMK</option><option>ZIP</option></select>
+<select id="sort" aria-label="Sort order"><option value="downloads">Most downloaded</option><option value="rating">Top rated</option><option value="date">Newest first</option><option value="early">Oldest first</option><option value="title">Title A-Z</option><option value="random">Shuffle</option></select>
+</div></div>
+<div id="importShelf" hidden>
+<button class="soft" id="useCache">Import tested games</button>
+<span id="cacheStatus" role="status">Choose local .bin files from the compatibility check.</span>
+<input type="file" id="cachePick" accept=".bin" multiple hidden>
+</div>
+<div id="grid" class="grid"></div><div id="empty" hidden></div>
+<div id="pager"><button id="older" class="soft">Previous</button><span id="page"></span><button id="more" class="soft">Next</button></div>
+</section>
+</main>
+<footer class="wrap"><span>Catalogue from <a href="https://yygarchive.org/" target="_blank" rel="noopener">YoYo Games Archive</a></span><span id="gpu">Rust / WebAssembly</span><span id="credits" hidden><a href="https://github.com/SamG-Coder/PocketReplay">GitHub</a> · <a href="notices.txt">Licences</a> · <a href="source.zip" download>Source</a></span></footer>
+<dialog id="panel"><article>
+<button id="close" class="round" title="Close" aria-label="Close"><svg><use href="#cross"/></svg></button>
+<div id="feedBar" hidden>
+<button id="history" class="round" aria-label="Previous game"><svg><use href="#back"/></svg></button>
+<div class="identity"><span id="now"></span><span id="byline"></span></div>
+<button id="saveGame" class="round"><svg><use href="#heart"/></svg></button>
+<button id="skip" class="round" title="Next random game" aria-label="Next random game"><svg><use href="#next"/></svg></button>
+</div>
+<div id="glass">
+<div id="stage" hidden></div>
+<div class="engraved"><i></i><span>POCKET <b>REPLAY</b></span></div>
+</div>
+<div id="deck" hidden></div>
+<div id="gesture" hidden><svg viewBox="0 0 24 24"><path d="m6 12 6-6 6 6M6 18l6-6 6 6"/></svg>Swipe up to shuffle <a id="feedReport" target="_blank" rel="noopener noreferrer">Report issue</a><span class="grille" aria-hidden="true"></span></div>
+<div class="body">
+<h2 id="title"></h2><p id="meta"></p><p id="desc"></p><div id="progress" role="status" hidden></div>
+<div class="controls" id="actions"></div>
+<details id="resources" hidden><summary>Recovered resources</summary><div id="inventory"></div></details>
+</div>
+</article></dialog>
+<div id="drop" hidden>Drop your game here</div>
+<div id="toast" role="status" hidden></div>
+<script>
+@@ART@@
+@@APP@@
+@@CONTROLS@@
+@@FEED@@
+</script>
+</body></html>

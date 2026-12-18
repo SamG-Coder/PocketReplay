@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Pocket Replay",
+  "description": "Adds a local browser player to game pages on the YoYo Games Archive.",
+  "version": "0.1.0",
+  "content_scripts": [
+    {
+      "matches": ["https://yygarchive.org/*"],
+      "js": ["archive.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {"resources":["player.html"],"matches":["https://yygarchive.org/*"]}
+  ]
+}

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; media-src blob: data:">
+<title>Game Maker player</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:14px system-ui,sans-serif;color:#f7f7ff;background:#131322;--bar:48px}
+body{margin:0;overflow:hidden}
+main{height:calc(100dvh - var(--bar));display:grid;place-items:center;background:#0b0b13;position:relative;isolation:isolate}
+canvas{display:block;--ratio:1.333333;width:min(100vw,calc((100dvh - var(--bar))*var(--ratio)));height:auto;image-rendering:pixelated;outline:none;touch-action:none}
+footer{display:flex;align-items:center;height:var(--bar);gap:3px;padding:0 10px 0 16px;background:#222235}
+#caption{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1;font-size:13px;font-weight:600}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;color:inherit;border-radius:6px;height:36px;padding:0 9px;font:inherit}
+button:hover{background:#3a394f}
+button:focus-visible{outline:2px solid #c4b4ff}
+button:disabled{opacity:.4;pointer-events:none}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+#overlay{position:absolute;inset:0;background:#11111cca;display:grid;place-items:center;backdrop-filter:blur(5px)}
+#box{display:flex;max-width:min(90%,480px);max-height:calc(100dvh - 70px);flex-direction:column;align-items:center;padding:26px;gap:20px;background:#202033;border:1px solid #3c3c53;border-radius:14px;box-shadow:0 12px 30px #05051755;overflow:auto}
+#notice{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;max-width:100%;font-size:15px}
+#notice.title{font-weight:750;font-size:clamp(18px,4vw,28px);letter-spacing:-.5px;text-align:center}
+#go{font-weight:700;background:#c3b6ff;color:#221c3c;height:42px;min-height:42px;padding:0 25px}
+#go:hover{background:#ddd4ff}
+body:fullscreen{width:100%;height:100%}
+@@CONTROL_STYLE@@
+:root{--bar:42px;background:#0d0e10;color:#f4f5f8}
+body{height:100dvh;display:flex;flex-direction:column}
+main{flex:1;min-height:116px;overflow:hidden;background:#0d0e10;touch-action:none}
+canvas{position:absolute;max-width:none;max-height:none}
+footer{flex:none;background:#17191d;padding:0 4px 0 10px;gap:0;color:#dedfe2}
+footer button{width:36px;padding:0}
+footer button:hover{background:#35373d}
+#caption{font-size:12px;font-weight:500}
+svg{width:17px;height:17px}
+#box{max-height:94%;padding:17px;gap:12px;background:#23252a;border:1px solid #ffffff24}
+#notice{font-size:14px;line-height:1.4;overflow:auto}
+#go{background:#eceef0;color:#16181c}
+#go:hover{background:white}
+#deck{max-height:44dvh;overflow:auto}
+#viewMenu{width:min(348px,95vw);max-width:98vw;max-height:95dvh;border:1px solid #ffffff28;padding:14px 16px 16px;border-radius:16px;background:#24252afc;color:#f7f7f8;scrollbar-width:thin}
+#viewMenu::backdrop{background:#0505079e}
+#viewMenu h2{font-size:16px;margin:0;font-weight:650}
+#viewMenu .row,#viewMenu label{display:flex;align-items:center;gap:7px;justify-content:space-between;font-size:13px;margin:7px 0}
+#viewMenu .row:first-child{margin-top:0}
+#viewMenu button,#viewMenu select{color:inherit;border-radius:7px;font:600 13px system-ui;background:#393b41;border:0;height:33px}
+#viewMenu select{width:100%;font-weight:400;padding:0 6px}
+#viewMenu .row button{flex:1}
+#viewMenu button[aria-pressed=true],#viewMenu #enterRoom{color:#15181c;background:#eeeef0}
+#viewMenu input{min-width:0;accent-color:#f7f7f8;width:58%}
+#viewMenu small{font-size:11px;color:#bdbfc7;line-height:1.45;display:block}
+#viewMenu #done{flex:none;background:transparent;padding:0 3px}
+#viewMenu #enterRoom{flex:none}
+#viewMenu hr{border:0;border-top:1px solid #ffffff22;margin:12px 0}
+@media(max-height:270px){#viewMenu{max-height:98dvh;padding:8px 12px} #viewMenu .row{margin:4px 0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><filter id="displayGamma" color-interpolation-filters="sRGB">
+    <feComponentTransfer>
+      <feFuncR id="gammaR" type="linear"/><feFuncG id="gammaG" type="linear"/><feFuncB id="gammaB" type="linear"/>
+    </feComponentTransfer>
+  </filter></defs>
+</svg>
+<main>
+  <canvas id="game" width="640" height="480" tabindex="0" aria-label="Game"></canvas>
+  <div id="overlay"><div id="box"><div id="notice" class="title">Preparing game…</div><button id="go" hidden>Play</button></div></div>
+</main>
+<footer>
+  <span id="caption"></span>
+  <button title="Pause" aria-label="Pause" id="pause" disabled><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+  <button title="Room &amp; view" aria-label="Room and view" id="view" disabled><svg viewBox="0 0 24 24"><path d="M3 6h12m4 0h2M3 12h3m4 0h11M3 18h10m4 0h4"/><circle cx="17" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></svg></button>
+  <button title="Restart" aria-label="Restart" id="restart"><svg viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg></button>
+  <button title="Mute" aria-label="Mute" id="mute"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="volume" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
+  <button title="Full screen" aria-label="Full screen" id="full"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+</footer>
+<div id="deck" hidden></div>
+<dialog id="viewMenu" aria-labelledby="roomHeading">
+  <div class="row"><h2 id="roomHeading">Room &amp; view</h2><button id="done">Done</button></div>
+  <div class="row"><button id="fit">Fit</button><button id="fill">Fill</button><button id="expand" hidden>Expand</button><button id="custom">Zoom</button></div>
+  <div id="adjust" hidden>
+    <label>Zoom <output id="percent"></output><input type="range" min="100" max="350" value="100" id="zoom"></label>
+    <label>Horizontal<input type="range" id="panX" min="-100" max="100" value="0"></label>
+    <label>Vertical<input type="range" id="panY" min="-100" max="100" value="0"></label>
+  </div>
+  <small id="viewHelp"></small>
+  <hr>
+  <div class="row"><select id="rooms" aria-label="Choose room"></select><button id="enterRoom">Restart room</button></div>
+  <small>Jumping ahead can skip setup that a game needs.</small>
+</dialog>
+<script>
+/* @@LICENSE@@ */
+@@GLUE@@
+@@GPU@@
+@@CONTROLS@@
+@@PLAYER@@
+</script>
+</body></html>

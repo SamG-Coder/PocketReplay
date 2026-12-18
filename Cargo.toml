@@ -1,0 +1,13 @@
+[workspace]
+resolver = "2"
+members = ["recover", "player"]
+
+[workspace.dependencies]
+wasm-bindgen = "=0.2.130"
+instance-runner = { git = "https://github.com/groverburger/instance.git", rev = "cac87f1f4b166e07b729c181c96f1b4e0888df97" }
+instance-format = { git = "https://github.com/groverburger/instance.git", rev = "cac87f1f4b166e07b729c181c96f1b4e0888df97" }
+gml = { git = "https://github.com/groverburger/instance.git", rev = "cac87f1f4b166e07b729c181c96f1b4e0888df97" }
+
+[profile.release]
+opt-level = 3
+strip = "debuginfo"

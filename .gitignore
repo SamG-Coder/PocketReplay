@@ -1,0 +1,8 @@
+.work/
+target/
+output/
+dist/
+*.exe
+*.gm81
+*.gmk
+__pycache__/
