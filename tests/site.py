@@ -29,6 +29,30 @@ def capture(page, name):
         page.screenshot(path=path)
 
 
+def capture_handheld(page, url):
+    # Keep the README examples independent of the offline movement test.
+    page.goto(url + '#feed=69862')
+    page.wait_for_selector('#deck:not([hidden]),#progress.error')
+    assert not page.locator('#progress.error').count(),page.locator('#progress').inner_text()
+    f = page.frames[-1]
+    until(f, 'player && gmGPU.counts.frames >= 40')
+    page.keyboard.press('Enter')
+    page.wait_for_timeout(1000)
+    box = f.locator('#game').bounding_box()
+    page.touchscreen.tap(box['x'] + box['width'] * 143/560, box['y'] + box['height'] * 133/400)
+    page.wait_for_timeout(270)
+    page.keyboard.press('Space')
+    until(f, 'player.room() === 0 && !paused && !stopped')
+    page.wait_for_timeout(2800)
+    page.locator('.key37').click(delay=450)
+    page.locator('.key38').tap()
+    page.wait_for_timeout(230)
+    capture(page,'handheld')
+    f.click('#view')
+    f.wait_for_selector('#viewMenu[open]')
+    capture(page,'room-controls')
+
+
 def test(url):
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel=args.browser, args=['--mute-audio'])
@@ -96,7 +120,6 @@ def test(url):
         until(f,"player.room()===0")
         f.click('#view')
         f.click('#expand')
-        capture(p,'view')
         f.click('#done')
         old=f.evaluate('player.position(7)[0]')
         p.locator('.key39').hover()
@@ -106,9 +129,11 @@ def test(url):
         new=f.evaluate('player.position(7)[0]')
         assert new>old
         p.wait_for_timeout(430)
-        capture(p,'play')
         assert not any('archive.org' in r for r in requests),requests
         print('Offline reload, cache, room and movement',old,new,flush=True)
+        if args.record:
+            ctx.set_offline(False)
+            capture_handheld(p,url)
         assert not errors,errors
         browser.close()
 

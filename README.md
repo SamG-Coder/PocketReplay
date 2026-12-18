@@ -14,8 +14,8 @@ Pocket Replay is an independent browser player for classic Game Maker games from
 - **Controls** adapt to detected inputs. Edit the keys or open the view controls to fit, crop or zoom the game.
 
 <p>
-  <img src="docs/screenshots/play.png" alt="Playing Falling in Style II using the touch controls" width="320">
-  <img src="docs/screenshots/view.png" alt="Room selection and camera controls" width="320">
+  <img src="docs/screenshots/handheld.png" alt="Playing Super Slime Soccer 4 with touch controls" width="320">
+  <img src="docs/screenshots/room-controls.png" alt="Room selection and camera controls" width="320">
 </p>
 
 ## Alpha compatibility
