@@ -45,6 +45,10 @@ def test(url):
         p.wait_for_selector('.art, #notice button')
         assert p.locator('.art').count(), p.locator('#notice').inner_text()
         assert not p.locator('#import').is_visible()
+        author = p.evaluate("index.get(129932).dev.trim()")
+        assert author.lower() not in p.locator('body').inner_text().lower()
+        assert p.locator('#shelves h2').all_inner_texts()==['Play in your browser','Top rated']
+        assert p.evaluate('Array.from(document.querySelectorAll(".tile")).every(el=>el.querySelector(".label small").textContent.includes(index.get(+el.querySelector(".art").dataset.art).dev.trim()))')
         totals = p.evaluate("""()=>{
           refill();
           const ids=new Set(bag.map(g=>g.id));
@@ -56,6 +60,7 @@ def test(url):
         capture(p,'explore')
         p.fill('#search','https://yygarchive.org/#game=129932')
         until(p,"document.querySelectorAll('.art').length===1")
+        assert author in p.locator('.tile .label').inner_text()
         p.click('[data-art="129932"]')
         p.wait_for_selector('#deck:not([hidden]),#progress.error')
         assert not p.locator('#progress.error').count(),p.locator('#progress').inner_text()
@@ -81,6 +86,7 @@ def test(url):
         p.wait_for_selector('#deck:not([hidden])')
         assert p.evaluate('bag.length===0')
         assert '129932' in p.locator('#feedReport').get_attribute('href')
+        assert author not in p.locator('#feedBar').inner_text()
         f=p.frames[-1]
         until(f,'player && gmGPU.counts.frames>=4')
         box=f.locator('#game').bounding_box()

@@ -1,7 +1,6 @@
 let sequence=[],cursor=-1,bag=[],bagOnline;
 function tested(){
-  const list=games.filter(g=>checks[g.id]==='rendered'||(checks[g.id]!=='blocked'&&downloads.get(g.id)?.ready));
-  return [index.get(129932),...list.filter(g=>g.id!==129932)].filter(Boolean);
+  return games.filter(g=>checks[g.id]==='rendered'||(checks[g.id]!=='blocked'&&downloads.get(g.id)?.ready));
 }
 function shuffled(list){
   const out=list.slice();
@@ -49,7 +48,7 @@ function prepareMode(g,feed){
   $('history').disabled=cursor<=0;
   $('skip').disabled=games.length===1;
   $('now').textContent=display(g);
-  $('byline').textContent=g.dev.trim();
+  $('byline').textContent=gameInfo(g);
   fav($('saveGame'),g);
   $('feedReport').href=reportLink(g).href;
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)

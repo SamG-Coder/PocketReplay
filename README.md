@@ -1,6 +1,6 @@
 # Pocket Replay
 
-[**Play in your browser**](https://samg-coder.github.io/PocketReplay/) · [Play Falling in Style II](https://samg-coder.github.io/PocketReplay/#play=129932) · [Random game](https://samg-coder.github.io/PocketReplay/#feed) · [Compatibility](COMPATIBILITY.md)
+[**Play in your browser**](https://samg-coder.github.io/PocketReplay/) · [Random game](https://samg-coder.github.io/PocketReplay/#feed) · [Compatibility](COMPATIBILITY.md)
 
 Pocket Replay is an independent browser player for classic Game Maker games from the [YoYo Games Archive](https://yygarchive.org/). Pick a cover to download the original file from Internet Archive. Rust and WebAssembly read the game data locally and run the game with WebGPU. The Windows executable stays closed.
 

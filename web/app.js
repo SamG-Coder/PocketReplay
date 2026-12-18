@@ -9,7 +9,7 @@ const demo=@@DEMO@@;
 const site=@@SITE@@;
 const archiveHost=window!==parent&&location.href==='about:srcdoc'&&window.name.match(/^pocket-archive-(\d+)$/);
 function exitArchive(){parent.postMessage({closePocketReplay:true},'https://yygarchive.org');}
-checks[129932]='rendered';
+let topRated;
 let games=[], index=new Map(), downloads=new Map(), tab='Explore', page=0, feature=0;
 let db, workerURL, template, current, toastTimer, shuffleOrder=null, sortSet=false;
 const readList=key=>{try{return JSON.parse(localStorage.getItem('yyg.'+key))||[];}catch{return [];}};
@@ -93,6 +93,9 @@ function fav(btn,g){
   };
   btn.dataset.like=g.id;
 }
+function gameInfo(g){
+  return [g.category,g.date.slice(0,4)].filter(Boolean).join('  ·  ');
+}
 function tile(g) {
   const card=node('div','tile');
   const art=button('','art',()=>openGame(g,true),'play');
@@ -103,7 +106,8 @@ function tile(g) {
   const like=button('','round mini',null,'heart');
   fav(like,g);
   const label=button('','label',()=>openGame(g));
-  label.append(node('strong','',display(g)),node('small','',g.dev.trim()+'  ·  '+g.date.slice(0,4)));
+  const subtitle=[g.dev.trim(),g.date.slice(0,4)].filter(Boolean).join('  ·  ');
+  label.append(node('strong','',display(g)),node('small','',subtitle));
   setLabel(label,'Details for '+display(g));
   card.append(art,label,like);
   return card;
@@ -159,7 +163,9 @@ function render() {
   }
   if(home) {
     shelf('Play in your browser',tested().slice(0,18),'Games that passed the startup check');
-    shelf('More by noobfeeder',hydrate([128764,130025,135672,127262,116120,127157,127034]),'From the creator of Falling in Style II');
+    topRated??=games.filter(g=>g.nratings>=100)
+      .sort((a,b)=>b.rating-a.rating||b.nratings-a.nratings).slice(0,18);
+    shelf('Top rated',topRated,'Highest rated games with at least 100 ratings');
   }
   let list=tab==='Favourites'?hydrate([...hearts].reverse()):tab==='Recent'?hydrate(recent):
     tab==='Downloaded'?hydrate([...downloads.values()].sort((a,b)=>b.time-a.time).map(c=>c.id)):games;
